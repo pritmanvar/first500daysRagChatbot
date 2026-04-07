@@ -36,16 +36,11 @@ flowchart TD
         Docs --> Embed
         Embed --> FAISS
     end
-
-    style Ingestion fill:#f0fdf4,stroke:#86efac
-    style FAISS fill:#eff6ff,stroke:#93c5fd
-    style LLM fill:#fef3c7,stroke:#fcd34d
-    style Agent fill:#f5f3ff,stroke:#c4b5fd
 ```
 
 **Request flow:**
 1. User submits a query via the Chat UI or directly to `POST /ask`.
-2. The AI Agent (LangGraph ReAct loop) decides — using OpenAI tool calling — whether to answer from LLM knowledge or invoke the `search_startup_docs` tool.
+2. The AI Agent (LangGraph ReAct loop) decides using OpenAI tool calling whether to answer from LLM knowledge or invoke the `search_startup_docs` tool.
 3. If the tool is called, FAISS performs a similarity search over embedded blog chunks and returns the top-k most relevant passages.
 4. The LLM synthesises the final answer. The response includes the answer, source documents used (if any), and an indicator of which mode was used.
 5. Session history (up to 10 message pairs) is maintained per `session_id` for multi-turn conversations.
