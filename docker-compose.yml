@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      args:
+        # Embedding model used at build time to create the FAISS index
+        OPENAI_API_KEY: ${OPENAI_API_KEY}
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+        # Azure OpenAI (leave blank to use standard OpenAI)
+        AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+        AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+        AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-02-01}
+        AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Override path to the index baked into the image
+      VECTORSTORE_PATH: /app/vectorstore/faiss_index
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
